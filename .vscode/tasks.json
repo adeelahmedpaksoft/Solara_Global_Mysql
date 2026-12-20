@@ -1,0 +1,7 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Run everything (API + website)", "type": "npm", "script": "dev", "isBackground": true, "problemMatcher": [], "group": { "kind": "build", "isDefault": true } },
+    { "label": "Seed database (admin + demo data)", "type": "npm", "script": "seed", "problemMatcher": [] }
+  ]
+}
