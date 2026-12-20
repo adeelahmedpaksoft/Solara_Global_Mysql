@@ -40,8 +40,8 @@ async function main() {
   if (!(await pingDb())) throw new Error(`Cannot connect to MySQL at ${dbConfig.host}:${dbConfig.port} (database "${dbConfig.database}", user "${dbConfig.user}")`);
   await migrate(); // creates the tables the first time
   await ensureBootstrapAdmin().catch((e) => console.error('Admin bootstrap failed:', e.message));
-  app.listen(env.PORT, () => {
-    console.log(`\n✅ Solara API running on http://localhost:${env.PORT}  (${isProd ? 'production' : 'development'})`);
+    app.listen(Number(process.env.PORT) || env.PORT, '0.0.0.0', () => {
+    console.log(`\n✅ Solara API running on 0.0.0.0:${process.env.PORT || env.PORT}  (${isProd ? 'production' : 'development'})`);
     console.log('   MySQL connected\n');
   });
 }
