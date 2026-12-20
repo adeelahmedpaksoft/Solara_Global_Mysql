@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-white font-sans text-navy-800 antialiased; font-variant-numeric: lining-nums; }
+  /* Cormorant's default "1" looks like a capital I, so a number such as 01 read as "0I". Lining numerals fix that. */
+  h1, h2, h3, .font-serif { font-variant-numeric: lining-nums; font-feature-settings: 'lnum' 1; }
+  h1, h2, h3 { @apply font-serif; }
+  ::selection { @apply bg-gold-200 text-navy-900; }
+}
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-7xl px-6 lg:px-10; }
+
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60; }
+  .btn-gold { @apply bg-gold-gradient text-navy-900 shadow-gold hover:brightness-105; }
+  .btn-navy { @apply bg-navy-800 text-white hover:bg-navy-700; }
+  .btn-outline { @apply border border-white/40 text-white hover:bg-white/10; }
+  .btn-outline-dark { @apply border border-navy-800/30 text-navy-800 hover:bg-navy-800/5; }
+  .btn-sm { @apply px-4 py-2 text-xs; }
+
+  .input { @apply w-full rounded-xl border border-navy-100 bg-white px-4 py-3 text-navy-900 placeholder:text-navy-300 focus:border-gold-500 focus:outline-none focus:ring-2 focus:ring-gold-200; }
+  .label { @apply mb-1.5 block text-sm font-medium text-navy-700; }
+  .field-error { @apply mt-1 text-xs text-red-600; }
+  .card { @apply rounded-2xl border border-navy-100/70 bg-white p-6 shadow-card; }
+
+  .eyebrow { @apply mb-4 inline-block text-xs font-semibold uppercase tracking-[0.25em] text-gold-600; }
+  .h-display { @apply font-serif text-4xl font-medium leading-[1.1] text-navy-900 sm:text-5xl; }
+  .prose-lead { @apply text-lg leading-relaxed text-navy-600; }
+
+  .table-wrap { @apply overflow-x-auto rounded-2xl border border-navy-100/70 bg-white; }
+  .table { @apply w-full text-left text-sm; }
+  .table th { @apply bg-navy-50 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-navy-600; }
+  .table td { @apply border-t border-navy-100/60 px-4 py-3 text-navy-700; }
+}
+
+/* Language switcher: hide Google's own toolbar and tooltips; we show our own selector */
+.goog-te-banner-frame, iframe.goog-te-banner-frame, #goog-gt-tt, .goog-te-balloon-frame, .VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-aZ2wEe-wOHMyf { display: none !important; }
+body { top: 0 !important; }
+.goog-text-highlight { background: none !important; box-shadow: none !important; }
+#google_translate_element { display: none; }
+
+/* Printing the legal pages (Investment Agreement / Risk Disclosure): only the document itself */
+@media print {
+  header, footer, .bg-hero, [aria-label="AI assistant"], button[aria-label*="assistant" i] { display: none !important; }
+  body { background: #fff !important; }
+}
