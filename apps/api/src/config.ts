@@ -18,14 +18,14 @@ const schema = z.object({
   SMTP_PORT: z.coerce.number().default(587),
   SMTP_USER: z.string().default(''),
   SMTP_PASS: z.string().default(''),
-  MAIL_FROM: z.string().default('Solara Global <info@solaraglobal.us>'),
+  MAIL_FROM: z.string().default('Solara Global <customerservice@solaraglobal.us>'),
   ADMIN_NOTIFY_EMAIL: z.string().default('info@solaraglobal.us'),
   // Every investor / admin sign-in is e-mailed here (the "login confirmation" the client asked for)
   LOGIN_NOTIFY_EMAIL: z.string().default('info@solaraglobal.us'),
   // Optional: send mail through Resend's HTTPS API instead of SMTP (some hosts, e.g. Render free, block SMTP ports)
   RESEND_API_KEY: z.string().default(''),
   // Customer-service inbox: the investor portal "Contact us" pop-up is sent here
-  SUPPORT_EMAIL: z.string().default('info@solaraglobal.us'),
+  SUPPORT_EMAIL: z.string().default('customerservice@solaraglobal.us'),
   // Payment details shown to investors after they submit (override on Render if they ever change)
   PAYMENT_RECIPIENT_NAME: z.string().default('Solara Global'),
   UPLOAD_DIR: z.string().default('uploads'),

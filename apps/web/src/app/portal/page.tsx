@@ -59,6 +59,7 @@ export default function PortalHome() {
           <div className="space-y-3">
             {[
               { href: '/portal/reports', label: 'Quarterly reports' },
+              { href: '/portal/documents', label: 'Documents' },
               { href: '/portal/agreements', label: 'My signed agreements' },
               { href: '/portal/referrals', label: '$30 Referral Program' },
               { href: '/portal/payments', label: 'Payment history' },

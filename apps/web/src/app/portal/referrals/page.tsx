@@ -9,7 +9,7 @@ import { Badge, Empty, ErrorBox, Loading, PageHeader, StatCard } from '@/compone
 
 interface Ref {
   code: string | null; link: string | null; total: number; confirmed: number; bonus: number; earned: number; paidOut: number;
-  items: { id: string; name: string; status: string; createdAt: string; bonusStatus: 'not_yet' | 'earned' | 'paid'; bonusPaidAt: string | null }[];
+  items: { id: string; name: string; status: string; createdAt: string; bonusStatus: 'not_yet' | 'earned' | 'paid'; bonusPaidAt: string | null; bonusMethod?: 'account' | 'zelle' | 'crypto' | 'other' | null }[];
 }
 
 function CopyButton({ text, label }: { text: string; label: string }) {
@@ -66,7 +66,7 @@ export default function Referrals() {
                 <td>{date(r.createdAt)}</td>
                 <td><Badge>{r.status}</Badge></td>
                 <td>
-                  {r.bonusStatus === 'paid' ? <span className="font-medium text-emerald-700">Paid{r.bonusPaidAt ? ` · ${date(r.bonusPaidAt)}` : ''}</span>
+                  {r.bonusStatus === 'paid' ? <span className="font-medium text-emerald-700">{r.bonusMethod === 'account' ? 'Credited to your account' : r.bonusMethod === 'zelle' ? 'Paid by Zelle' : r.bonusMethod === 'crypto' ? 'Paid by crypto' : 'Paid'}{r.bonusPaidAt ? ` · ${date(r.bonusPaidAt)}` : ''}</span>
                     : r.bonusStatus === 'earned' ? <span className="font-medium text-amber-700">Earned · being paid out</span>
                     : <span className="text-navy-400">Not yet earned</span>}
                 </td>

@@ -71,6 +71,12 @@ router.get('/reports', async (_req, res) => {
   res.json({ items: list.map((r) => ({ id: r.id, title: r.title, period: r.period ?? null, size: r.size ?? 0, fileName: r.originalName, createdAt: created(r) })) });
 });
 
+/** Documents the team shared with every investor, or only with this investor */
+router.get('/documents', async (req, res) => {
+  const list = await InvestorDocument.find({ kind: 'general', $or: [{ user: { $exists: false } }, { user: req.auth!.id }] }).sort({ createdAt: -1 });
+  res.json({ items: list.map((d) => ({ id: d.id, title: d.title, category: d.category, size: d.size ?? 0, fileName: d.originalName, createdAt: created(d) })) });
+});
+
 /** Signed agreements storage */
 router.get('/agreements', async (req, res) => {
   const list = await InvestorDocument.find({ kind: 'agreement', user: req.auth!.id }).sort({ createdAt: -1 });
@@ -99,6 +105,7 @@ router.get('/referral', async (req, res) => {
       createdAt: created(i),
       bonusStatus: i.status !== 'paid' ? 'not_yet' : i.referralBonusPaidAt ? 'paid' : 'earned',
       bonusPaidAt: i.status === 'paid' ? i.referralBonusPaidAt ?? null : null,
+      bonusMethod: i.status === 'paid' && i.referralBonusPaidAt ? i.referralBonusMethod ?? null : null,
     })),
   });
 });

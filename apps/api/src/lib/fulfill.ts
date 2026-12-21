@@ -122,7 +122,7 @@ export async function registerInvestment(investmentId: string) {
           'Welcome to Solara Global',
           `${welcomeLetterHtml(true)}<p>Hello ${escHtml(inv.investor?.fullName ?? 'Investor')}, your private investor account has been created. Your investor ID is <strong>${user.investorId}</strong>.</p>
            <p>Create your password to sign in to your investor portal (link valid for 48 hours):</p>${button(link, 'Create my password')}
-           <p>If you have any question, reply to this email or write to ${escHtml(env.SUPPORT_EMAIL || 'info@solaraglobal.us')}.</p>`,
+           <p>If you have any question, reply to this email or write to ${escHtml(env.SUPPORT_EMAIL || 'customerservice@solaraglobal.us')}.</p>`,
         ),
         text: `Welcome to Solara Global. Your investor ID is ${user.investorId}. Create your password: ${link}`,
       });

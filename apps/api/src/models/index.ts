@@ -97,6 +97,7 @@ export interface InvestmentFields {
   payoutPaidBy?: string | null;
   referralBonusPaidAt?: Date | null; // the $30 referral bonus for this (referred) investment was paid to the referrer
   referralBonusPaidBy?: string | null;
+  referralBonusMethod?: 'account' | 'zelle' | 'crypto' | 'other' | null; // how the $30 was given: credited to the account, Zelle, crypto ...
 }
 export const Investment = defineModel<InvestmentFields>({
   table: 'investments',
@@ -138,6 +139,7 @@ export const Investment = defineModel<InvestmentFields>({
     { path: 'payoutPaidBy', type: 'string' },
     { path: 'referralBonusPaidAt', type: 'date' },
     { path: 'referralBonusPaidBy', type: 'string' },
+    { path: 'referralBonusMethod', type: 'string', len: 20 },
   ],
 });
 
