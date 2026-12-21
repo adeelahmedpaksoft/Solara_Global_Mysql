@@ -7,7 +7,7 @@ import { HttpError } from '../lib/errors';
 import { ensureInvestorFields } from '../lib/ids';
 import { emailLayout, sendMail } from '../lib/mailer';
 import { totalReturn } from '../lib/plans';
-import { REFERRAL_BONUS } from '../lib/referral';
+import { REFERRAL_BONUS, creditsByInvestment } from '../lib/referral';
 import { requireAuth } from '../middleware/auth';
 import { Investment, InvestorDocument, Message, Report, Update, User } from '../models';
 
@@ -57,7 +57,19 @@ router.get('/summary', async (req, res) => {
 /** Investment summary + payment history both read this list */
 router.get('/investments', async (req, res) => {
   const list = await Investment.find({ user: req.auth!.id }).sort({ createdAt: -1 });
-  res.json({ items: list.map(investmentView) });
+  const credits = await creditsByInvestment(list.map((i) => i.id as string));
+  const refOf = new Map(list.map((i) => [i.id as string, i.reference]));
+  const items = list.map((i) => {
+    const view = investmentView(i);
+    const mine = credits.get(i.id as string) ?? [];
+    const referralBonus = mine.length * REFERRAL_BONUS;
+    return { ...view, referralBonus, totalPayout: view.totalReturn === null ? null : Math.round((view.totalReturn + referralBonus) * 100) / 100 };
+  });
+  // every credited bonus as its own line (shown in Payment History)
+  const bonuses = Array.from(credits.entries()).flatMap(([invId, rows]) =>
+    rows.map((b) => ({ id: b.id, amount: b.amount, creditedAt: b.creditedAt, referredFirstName: b.referredFirstName, payoutReference: refOf.get(invId) ?? null })),
+  );
+  res.json({ items, bonuses });
 });
 
 /** Private project updates (any signed-in user) */

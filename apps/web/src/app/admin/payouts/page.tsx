@@ -8,7 +8,7 @@ import { Empty, ErrorBox, Loading, PageHeader } from '@/components/ui';
 
 interface Payout {
   id: string; reference: string; investorId: string | null; name: string; email: string; phone: string | null;
-  amount: number; currency: string; months: number | null; percentage: number | null; totalReturn: number;
+  amount: number; currency: string; months: number | null; percentage: number | null; totalReturn: number; referralBonus: number; totalPayout: number;
   startDate: string | null; payoutDate: string | null; repayment: { method: string; details: string } | null;
   paidOutAt: string | null; paidOutBy: string | null;
 }
@@ -38,7 +38,7 @@ export default function Payouts() {
   }, [data, view, method]);
 
   const methods = useMemo(() => Array.from(new Set((data?.items ?? []).map((p) => p.repayment?.method ?? 'none'))), [data]);
-  const dueTotal = rows.filter((p) => !p.paidOutAt).reduce((s, p) => s + p.totalReturn, 0);
+  const dueTotal = rows.filter((p) => !p.paidOutAt).reduce((s, p) => s + p.totalPayout, 0);
 
   async function mark(p: Payout, undo = false) {
     if (!undo && !confirm(`Mark the payout for ${p.name} (${p.reference}) as paid? Do this only after you have sent the money.`)) return;
@@ -58,7 +58,7 @@ export default function Payouts() {
           {methods.map((m) => <option key={m} value={m}>{m === 'none' ? 'Not chosen' : m}</option>)}
         </select>
       </div>
-      {rows.length > 0 && <p className="mb-4 text-sm text-navy-600">{rows.length} payout(s) shown · still to pay: <strong><Money v={dueTotal} /></strong> (principal plus return)</p>}
+      {rows.length > 0 && <p className="mb-4 text-sm text-navy-600">{rows.length} payout(s) shown · still to pay: <strong><Money v={dueTotal} /></strong> (principal plus return, plus any referral bonus credited)</p>}
       {err && <div className="mb-4"><ErrorBox message={err} /></div>}
       {loading ? <Loading /> : error || !data ? <ErrorBox message={error ?? 'Could not load payouts'} /> : rows.length === 0 ? <Empty title="No payouts in this view" /> : (
         <div className="table-wrap">
@@ -73,7 +73,7 @@ export default function Payouts() {
                     <td>{p.name}<p className="text-xs text-navy-400">{p.investorId ?? ''} {p.email}</p></td>
                     <td><Money v={p.amount} currency={p.currency} /><p className="text-xs text-navy-400">{p.reference}</p></td>
                     <td>{p.months} months · {p.percentage}%</td>
-                    <td className="font-semibold text-navy-900"><Money v={p.totalReturn} currency={p.currency} /></td>
+                    <td className="font-semibold text-navy-900"><Money v={p.totalPayout} currency={p.currency} />{p.referralBonus > 0 && <p className="text-xs font-normal text-emerald-700">includes <Money v={p.referralBonus} currency={p.currency} /> referral bonus<br />(<Money v={p.totalReturn} currency={p.currency} /> + <Money v={p.referralBonus} currency={p.currency} />)</p>}</td>
                     <td>
                       {p.repayment ? (<><button onClick={() => setOpen(open === p.id ? null : p.id)} className="underline decoration-dotted">{p.repayment.method}</button>{open === p.id && <p className="mt-1 max-w-xs whitespace-pre-wrap break-all rounded-lg bg-navy-50 p-2 text-xs">{p.repayment.details}</p>}</>) : <span className="text-amber-600">Not chosen</span>}
                     </td>
