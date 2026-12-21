@@ -309,21 +309,22 @@ router.get('/referrals', async (_req, res) => {
         referrer: r ? { id: r.id, investorId: r.investorId ?? null, name: r.name, email: r.email, code: r.referralCode ?? null, repayment: r.repayment?.method ? { method: paymentLabel(r.repayment.method as string), details: r.repayment.details ?? '' } : null } : null,
         bonusPaidAt: i.referralBonusPaidAt ?? null,
         bonusPaidBy: i.referralBonusPaidBy ?? null,
+        bonusMethod: i.referralBonusMethod ?? null,
       };
     }),
   });
 });
 
 router.post('/referrals/:id/mark-paid', async (req, res) => {
-  const { undo } = z.object({ undo: z.boolean().default(false) }).parse(req.body ?? {});
+  const { undo, method } = z.object({ undo: z.boolean().default(false), method: z.enum(['account', 'zelle', 'crypto', 'other']).default('other') }).parse(req.body ?? {});
   const me = await User.findById(req.auth!.id);
   const inv = await Investment.findOneAndUpdate(
     { _id: oid(req.params.id), status: 'paid', referredBy: { $exists: true, $ne: null } },
-    undo ? { $unset: { referralBonusPaidAt: 1, referralBonusPaidBy: 1 } } : { referralBonusPaidAt: new Date(), referralBonusPaidBy: me?.email },
+    undo ? { $unset: { referralBonusPaidAt: 1, referralBonusPaidBy: 1, referralBonusMethod: 1 } } : { referralBonusPaidAt: new Date(), referralBonusPaidBy: me?.email, referralBonusMethod: method },
     { new: true },
   );
   if (!inv) throw new HttpError(404, 'Referral not found (the referred investor\'s payment must be confirmed first)');
-  await audit(req, undo ? 'referral_bonus_unmarked' : 'referral_bonus_marked_paid', { reference: inv.reference });
+  await audit(req, undo ? 'referral_bonus_unmarked' : 'referral_bonus_marked_paid', { reference: inv.reference, method: undo ? null : method });
   res.json({ ok: true });
 });
 
@@ -477,6 +478,35 @@ router.post('/documents', uploader('documents').single('file'), async (req, res)
   });
   await audit(req, 'document_uploaded', { title: body.title, userId: body.userId ?? 'all' });
   res.status(201).json({ id: doc.id });
+});
+
+/** Documents the admin has uploaded (shared with everyone or for one investor) */
+router.get('/documents', async (_req, res) => {
+  const list = await InvestorDocument.find({ kind: 'general' }).sort({ createdAt: -1 }).limit(500);
+  const ids = Array.from(new Set(list.filter((d) => d.user).map((d) => String(d.user))));
+  const users = ids.length ? await User.find({ _id: { $in: ids } }) : [];
+  const byId = new Map(users.map((u) => [String(u._id), u]));
+  res.json({
+    items: list.map((d) => ({
+      id: d.id,
+      title: d.title,
+      category: d.category,
+      size: d.size ?? 0,
+      fileName: d.originalName,
+      createdAt: created(d),
+      visibleTo: d.user ? (byId.get(String(d.user))?.name ?? 'One investor') : 'All investors',
+    })),
+  });
+});
+
+router.delete('/documents/:id', async (req, res) => {
+  const d = await InvestorDocument.findOne({ _id: oid(req.params.id), kind: 'general' });
+  if (d) {
+    deleteStored(d.filePath);
+    await InvestorDocument.findByIdAndDelete(d.id);
+    await audit(req, 'document_deleted', { title: d.title });
+  }
+  res.json({ ok: true });
 });
 
 /* ---------------- Transactions ---------------- */
