@@ -10,7 +10,7 @@ import { confirmPayment, money } from '../lib/fulfill';
 import { ensureInvestorFields } from '../lib/ids';
 import { button, emailLayout, escHtml, sendMail, welcomeLetterHtml } from '../lib/mailer';
 import { instructionsEmailHtml } from '../lib/paymentInstructions';
-import { REFERRAL_BONUS } from '../lib/referral';
+import { REFERRAL_BONUS, creditsByInvestment } from '../lib/referral';
 import { PAYMENT_METHODS, PLANS, addMonths, paymentLabel, planById, totalReturn } from '../lib/plans';
 import { investmentView } from './portal';
 import { requireAdmin } from '../middleware/auth';
@@ -259,10 +259,12 @@ router.get('/payouts', async (_req, res) => {
   const list = await Investment.find({ status: 'paid', payoutDate: { $ne: null } }).sort({ payoutDate: 1 }).limit(2000);
   const users = await User.find({ _id: { $in: list.map((i) => i.user) } }).select('name email investorId repayment phone');
   const byId = new Map(users.map((u) => [u.id as string, u]));
+  const credits = await creditsByInvestment(list.map((i) => i.id as string));
   res.json({
     items: list.map((i) => {
       const u = i.user ? byId.get(String(i.user)) : undefined;
       const pct = i.plan?.percentage ?? 0;
+      const bonusCredit = (credits.get(i.id as string)?.length ?? 0) * REFERRAL_BONUS;
       return {
         id: i.id as string,
         reference: i.reference,
@@ -275,6 +277,8 @@ router.get('/payouts', async (_req, res) => {
         months: i.plan?.months ?? null,
         percentage: pct || null,
         totalReturn: totalReturn(i.amount, pct),
+        referralBonus: bonusCredit, // referral bonuses credited to this payout, shown as a separate line
+        totalPayout: Math.round((totalReturn(i.amount, pct) + bonusCredit) * 100) / 100,
         startDate: i.startDate ?? null,
         payoutDate: i.payoutDate ?? null,
         repayment: u?.repayment?.method ? { method: paymentLabel(u.repayment.method as string), details: u.repayment.details ?? '' } : null,
@@ -318,13 +322,35 @@ router.get('/referrals', async (_req, res) => {
 router.post('/referrals/:id/mark-paid', async (req, res) => {
   const { undo, method } = z.object({ undo: z.boolean().default(false), method: z.enum(['account', 'zelle', 'crypto', 'other']).default('other') }).parse(req.body ?? {});
   const me = await User.findById(req.auth!.id);
+  const rowFilter = { _id: oid(req.params.id), status: 'paid', referredBy: { $exists: true, $ne: null } };
+  const current = await Investment.findOne(rowFilter);
+  if (!current) throw new HttpError(404, 'Referral not found (the referred investor\'s payment must be confirmed first)');
+
+  let creditedTo: string | undefined;
+  if (undo) {
+    // an undo is refused once the payout that carries the $30 has been paid out
+    if (current.referralBonusCreditedTo) {
+      const target = await Investment.findById(current.referralBonusCreditedTo);
+      if (target?.payoutPaidAt) throw new HttpError(409, 'That payout has already been marked as paid, so this bonus can no longer be undone. Adjust it by hand instead.');
+    }
+  } else if (method === 'account') {
+    // "credited to their account": the $30 is added, as its own line, to the referrer's next unpaid payout
+    const mine = await Investment.find({ user: current.referredBy, status: 'paid', payoutDate: { $ne: null }, payoutPaidAt: { $exists: false } }).sort({ payoutDate: 1 }).limit(1);
+    if (!mine[0]) throw new HttpError(400, 'This investor has no running investment with an unpaid payout to add the $30 to. Choose Zelle, crypto or "Paid another way" instead.');
+    creditedTo = mine[0].id as string;
+  }
+
   const inv = await Investment.findOneAndUpdate(
-    { _id: oid(req.params.id), status: 'paid', referredBy: { $exists: true, $ne: null } },
-    undo ? { $unset: { referralBonusPaidAt: 1, referralBonusPaidBy: 1, referralBonusMethod: 1 } } : { referralBonusPaidAt: new Date(), referralBonusPaidBy: me?.email, referralBonusMethod: method },
+    rowFilter,
+    undo
+      ? { $unset: { referralBonusPaidAt: 1, referralBonusPaidBy: 1, referralBonusMethod: 1, referralBonusCreditedTo: 1 } }
+      : creditedTo
+        ? { referralBonusPaidAt: new Date(), referralBonusPaidBy: me?.email, referralBonusMethod: method, referralBonusCreditedTo: creditedTo }
+        : { referralBonusPaidAt: new Date(), referralBonusPaidBy: me?.email, referralBonusMethod: method, $unset: { referralBonusCreditedTo: 1 } },
     { new: true },
   );
   if (!inv) throw new HttpError(404, 'Referral not found (the referred investor\'s payment must be confirmed first)');
-  await audit(req, undo ? 'referral_bonus_unmarked' : 'referral_bonus_marked_paid', { reference: inv.reference, method: undo ? null : method });
+  await audit(req, undo ? 'referral_bonus_unmarked' : 'referral_bonus_marked_paid', { reference: inv.reference, method: undo ? null : method, addedToPayoutOf: creditedTo ?? null });
   res.json({ ok: true });
 });
 
