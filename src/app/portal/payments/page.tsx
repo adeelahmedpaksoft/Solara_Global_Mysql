@@ -6,7 +6,7 @@ import { Badge, Empty, ErrorBox, Loading, PageHeader } from '@/components/ui';
 import type { InvestmentRow } from '../investments/page';
 
 export default function PaymentHistory() {
-  const { data, error, loading } = useApi<{ items: InvestmentRow[] }>('/portal/investments');
+  const { data, error, loading } = useApi<{ items: InvestmentRow[]; bonuses?: { id: string; amount: number; creditedAt: string | null; referredFirstName: string; payoutReference: string | null }[] }>('/portal/investments');
   if (loading) return <Loading />;
   if (error || !data) return <ErrorBox message={error ?? 'Could not load payments'} />;
   return (
@@ -30,6 +30,27 @@ export default function PaymentHistory() {
             </tbody>
           </table>
         </div>
+      )}
+      {(data.bonuses?.length ?? 0) > 0 && (
+        <>
+          <h2 className="mb-3 mt-10 font-serif text-2xl text-navy-900">Referral bonuses credited to your account</h2>
+          <div className="table-wrap">
+            <table className="table min-w-[560px]">
+              <thead><tr><th>Date</th><th>Referral bonus</th><th>For referring</th><th>Added to payout of</th></tr></thead>
+              <tbody>
+                {data.bonuses!.map((b) => (
+                  <tr key={b.id}>
+                    <td>{b.creditedAt ? date(b.creditedAt) : '—'}</td>
+                    <td className="font-medium text-emerald-700">+ <Money v={b.amount} currency={data.items[0]?.currency} /></td>
+                    <td>{b.referredFirstName}</td>
+                    <td className="font-mono text-xs">{b.payoutReference ?? '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-xs text-navy-400">Credited bonuses are added to your final payout as a separate line.</p>
+        </>
       )}
     </>
   );

@@ -8,7 +8,7 @@ import { FileSignature } from 'lucide-react';
 
 export interface InvestmentRow {
   id: string; reference: string; amount: number; currency: string; status: string; method: string | null;
-  percentage: number | null; months: number | null; totalReturn: number | null;
+  percentage: number | null; months: number | null; totalReturn: number | null; referralBonus?: number; totalPayout?: number | null;
   startDate: string | null; payoutDate: string | null; paidAt: string | null; createdAt: string; agreementId: string | null;
 }
 
@@ -52,6 +52,12 @@ export default function InvestmentSummary() {
                 <Square label="Months" value={i.months === null ? '—' : String(i.months)} />
                 <Square label="Total return" value={i.totalReturn === null ? '—' : <Money v={i.totalReturn} currency={i.currency} />} />
               </div>
+              {(i.referralBonus ?? 0) > 0 && (
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <Square label="Referral bonus (added to payout)" value={<Money v={i.referralBonus ?? 0} currency={i.currency} />} />
+                  <Square label="Total payout incl. bonus" value={i.totalPayout == null ? '—' : <Money v={i.totalPayout} currency={i.currency} />} />
+                </div>
+              )}
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <Square label="Starting date" value={i.startDate ? date(i.startDate) : '—'} />
                 <Square label="Payout date" value={i.payoutDate ? date(i.payoutDate) : '—'} />

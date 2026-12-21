@@ -36,7 +36,7 @@ export default function Referrals() {
 
   async function mark(ids: Row[], undo = false) {
     const what = ids.length === 1 ? `the $${bonus} bonus for ${ids[0].referredName}` : `${ids.length} bonuses ($${bonus * ids.length})`;
-    const how = method === 'account' ? 'credited to their account' : method === 'zelle' ? 'sent by Zelle' : method === 'crypto' ? 'sent by crypto' : 'paid';
+    const how = method === 'account' ? 'credited to their account (the $30 is added as a separate line to their next payout)' : method === 'zelle' ? 'sent by Zelle' : method === 'crypto' ? 'sent by crypto' : 'paid';
     if (!undo && !confirm(`Mark ${what} as ${how} for ${ids[0].referrer?.name ?? 'the referrer'}? Do this only after it has really been done.`)) return;
     setErr('');
     try { for (const r of ids) await api(`/admin/referrals/${r.id}/mark-paid`, { method: 'POST', body: { undo, method } }); reload(); } catch (e) { setErr(e instanceof Error ? e.message : 'Failed'); reload(); }
@@ -53,7 +53,7 @@ export default function Referrals() {
       <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
         <label className="text-navy-600" htmlFor="bonus-method">How are you giving the bonus?</label>
         <select id="bonus-method" value={method} onChange={(e) => setMethod(e.target.value as typeof method)} className="input !w-auto !py-1.5">
-          <option value="account">Credited to their account</option>
+          <option value="account">Credited to their account (added to their next payout)</option>
           <option value="zelle">Sent by Zelle</option>
           <option value="crypto">Sent by crypto</option>
           <option value="other">Paid another way</option>
