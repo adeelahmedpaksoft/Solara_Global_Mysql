@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { CreditCard, DollarSign, LifeBuoy, Download, FileSignature, FileText, LayoutDashboard, CalendarClock, LogOut, Megaphone, UserCog, UserRound, Menu, PieChart, Receipt, ShieldAlert, Upload, Users, X } from 'lucide-react';
+import { CreditCard, DollarSign, LifeBuoy, Download, FileSignature, FileText, FolderOpen, LayoutDashboard, CalendarClock, LogOut, Megaphone, UserCog, UserRound, Menu, PieChart, Receipt, ShieldAlert, Upload, Users, X } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { IdleLogout } from './IdleLogout';
 import { wasTimedOut } from '@/lib/idle';
@@ -21,6 +21,7 @@ const NAV: Record<'portal' | 'admin', Item[]> = {
     { label: 'Project Updates', href: '/portal/updates', Icon: Megaphone },
     { label: 'Quarterly Reports', href: '/portal/reports', Icon: FileText },
     { label: '$30 Referral Program', href: '/portal/referrals', Icon: DollarSign },
+    { label: 'Documents', href: '/portal/documents', Icon: FolderOpen },
     { label: 'Signed Agreements', href: '/portal/agreements', Icon: FileSignature },
     { label: 'My Account', href: '/portal/account', Icon: UserRound },
   ],
