@@ -12,6 +12,7 @@ interface Detail {
   investor: { id: string; investorId: string | null; name: string; email: string; phone: string | null; country: string | null; address: string | null; status: string; hasPassword: boolean; lastLoginAt: string | null; createdAt: string; referralCode: string | null; repayment: { method: string; details: string } | null };
   totalInvested: number;
   investments: InvestmentRow[];
+  bonuses?: { id: string; amount: number; creditedAt: string | null; referredFirstName: string; payoutReference: string | null }[];
 }
 
 const Row = ({ k, v }: { k: string; v: React.ReactNode }) => (
@@ -58,6 +59,27 @@ export default function InvestorDetails() {
             </article>
           ))}
         </div>
+      )}
+      {(data.bonuses?.length ?? 0) > 0 && (
+        <>
+          <h2 className="mb-3 mt-10 font-serif text-2xl text-navy-900">Referral bonuses credited to this account</h2>
+          <div className="table-wrap">
+            <table className="table min-w-[560px]">
+              <thead><tr><th>Date</th><th>Referral bonus</th><th>For referring</th><th>Added to payout of</th></tr></thead>
+              <tbody>
+                {data.bonuses!.map((b) => (
+                  <tr key={b.id}>
+                    <td>{b.creditedAt ? date(b.creditedAt) : '—'}</td>
+                    <td className="font-medium text-emerald-700">+ <Money v={b.amount} currency={data.investments[0]?.currency} /></td>
+                    <td>{b.referredFirstName}</td>
+                    <td className="font-mono text-xs">{b.payoutReference ?? '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-xs text-navy-400">Credited bonuses are added to the investor&apos;s final payout as a separate line.</p>
+        </>
       )}
     </>
   );
