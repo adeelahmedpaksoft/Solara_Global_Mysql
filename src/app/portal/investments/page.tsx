@@ -12,6 +12,8 @@ export interface InvestmentRow {
   startDate: string | null; payoutDate: string | null; paidAt: string | null; createdAt: string; agreementId: string | null;
 }
 
+interface Bonus { id: string; amount: number; referredFirstName?: string | null; investmentId: string; payoutDate: string | null }
+
 function Square({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="rounded-2xl border border-navy-100 bg-navy-50/50 p-4 text-center">
@@ -22,7 +24,7 @@ function Square({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 export default function InvestmentSummary() {
-  const { data, error, loading } = useApi<{ items: InvestmentRow[] }>('/portal/investments');
+  const { data, error, loading } = useApi<{ items: InvestmentRow[]; bonuses?: Bonus[] }>('/portal/investments');
   if (loading) return <Loading />;
   if (error || !data) return <ErrorBox message={error ?? 'Could not load investments'} />;
   const paid = data.items.filter((i) => i.status === 'paid');
@@ -40,7 +42,8 @@ export default function InvestmentSummary() {
       {data.items.length === 0 ? <Empty title="No investments yet" text="Your investments will appear here once you register one." cta={{ href: '/invest', label: 'Invest now' }} /> : (
         <div className="space-y-6">
           {data.items.map((i) => (
-            <article key={i.id} className="card">
+            <div key={i.id} className="space-y-4">
+            <article className="card">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <p className="text-xs font-semibold uppercase tracking-wider text-navy-400">{i.reference}</p>
                 <Badge>{i.status}</Badge>
@@ -52,12 +55,6 @@ export default function InvestmentSummary() {
                 <Square label="Months" value={i.months === null ? '—' : String(i.months)} />
                 <Square label="Total return" value={i.totalReturn === null ? '—' : <Money v={i.totalReturn} currency={i.currency} />} />
               </div>
-              {(i.referralBonus ?? 0) > 0 && (
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  <Square label="Referral bonus (added to payout)" value={<Money v={i.referralBonus ?? 0} currency={i.currency} />} />
-                  <Square label="Total payout incl. bonus" value={i.totalPayout == null ? '—' : <Money v={i.totalPayout} currency={i.currency} />} />
-                </div>
-              )}
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <Square label="Starting date" value={i.startDate ? date(i.startDate) : '—'} />
                 <Square label="Payout date" value={i.payoutDate ? date(i.payoutDate) : '—'} />
@@ -65,6 +62,19 @@ export default function InvestmentSummary() {
               {i.status === 'pending' && <p className="mt-4 text-sm text-amber-700">Processing: your starting and payout dates are set once your payment is confirmed.</p>}
               {i.agreementId && <a href={`/api/files/document/${i.agreementId}`} className="btn btn-outline-dark btn-sm mt-5"><FileSignature size={14} /> Signed agreement</a>}
             </article>
+              {(data.bonuses ?? []).filter((b) => b.investmentId === i.id).map((b) => (
+                <article key={b.id} className="card ms-4 border-gold-300 sm:ms-10">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-navy-400"><T>Referral fee</T> · {i.reference}</p>
+                    <Badge>credit</Badge>
+                  </div>
+                  <div className="mt-4 grid grid-cols-2 gap-4">
+                    <Square label="Referral fee" value={<Money v={b.amount} currency={i.currency} />} />
+                    <Square label="Payment date" value={b.payoutDate ? date(b.payoutDate) : '—'} />
+                  </div>
+                </article>
+              ))}
+            </div>
           ))}
         </div>
       )}
