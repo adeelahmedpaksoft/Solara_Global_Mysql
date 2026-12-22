@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import { LanguageSwitcher } from './LanguageSwitcher';
+import { LanguageBar, LanguagePills } from './LanguageSwitcher';
 import { Logo } from './Logo';
 import { nav } from '@/content/site';
 import { useAuth } from '@/lib/auth-context';
@@ -15,6 +15,8 @@ export function Navbar() {
   const portalHref = user?.role === 'admin' ? '/admin' : '/portal';
 
   return (
+    <>
+    <LanguageBar />
     <header className="sticky top-0 z-40 border-b border-white/10 bg-navy-900/95 backdrop-blur">
       <div className="container-x flex h-20 items-center justify-between gap-6">
         <Logo className="h-10" />
@@ -31,7 +33,6 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
-          <LanguageSwitcher />
           <Link href={user ? portalHref : '/login'} className="btn btn-outline btn-sm whitespace-nowrap">
             {user ? (user.role === 'admin' ? 'Admin panel' : 'My portal') : 'Investor login'}
           </Link>
@@ -53,7 +54,7 @@ export function Navbar() {
                 {n.label}
               </Link>
             ))}
-            <div className="mt-3"><LanguageSwitcher variant="mobile" /></div>
+            <div className="mt-3 border-t border-white/10 pt-3"><LanguagePills /></div>
             <div className="mt-3 flex gap-3">
               <Link href={user ? portalHref : '/login'} onClick={() => setOpen(false)} className="btn btn-outline btn-sm flex-1">
                 {user ? 'My portal' : 'Investor login'}
@@ -66,5 +67,6 @@ export function Navbar() {
         </div>
       )}
     </header>
+    </>
   );
 }
