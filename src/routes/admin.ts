@@ -86,6 +86,12 @@ router.get('/investors/:id', async (req, res) => {
   await ensureInvestorFields(user);
   const list = await Investment.find({ user: user._id }).sort({ createdAt: -1 });
   const paid = list.filter((i) => i.status === 'paid');
+  // referral bonuses credited to this investor's account (added to a payout as a separate line)
+  const credits = await creditsByInvestment(list.map((i) => i.id as string));
+  const refOf = new Map(list.map((i) => [i.id as string, i.reference]));
+  const bonuses = Array.from(credits.entries()).flatMap(([invId, rows]) =>
+    rows.map((b) => ({ id: b.id, amount: b.amount, creditedAt: b.creditedAt, referredFirstName: b.referredFirstName, payoutReference: refOf.get(invId) ?? null })),
+  );
   res.json({
     investor: {
       id: user.id,
@@ -104,6 +110,7 @@ router.get('/investors/:id', async (req, res) => {
     },
     totalInvested: paid.reduce((sum, i) => sum + i.amount, 0),
     investments: list.map(investmentView),
+    bonuses,
   });
 });
 
