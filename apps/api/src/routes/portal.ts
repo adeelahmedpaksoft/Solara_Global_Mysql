@@ -59,6 +59,7 @@ router.get('/investments', async (req, res) => {
   const list = await Investment.find({ user: req.auth!.id }).sort({ createdAt: -1 });
   const credits = await creditsByInvestment(list.map((i) => i.id as string));
   const refOf = new Map(list.map((i) => [i.id as string, i.reference]));
+  const payoutOf = new Map(list.map((i) => [i.id as string, i.payoutDate ? new Date(i.payoutDate as unknown as string).toISOString() : null]));
   const items = list.map((i) => {
     const view = investmentView(i);
     const mine = credits.get(i.id as string) ?? [];
@@ -67,7 +68,7 @@ router.get('/investments', async (req, res) => {
   });
   // every credited bonus as its own line (shown in Payment History)
   const bonuses = Array.from(credits.entries()).flatMap(([invId, rows]) =>
-    rows.map((b) => ({ id: b.id, amount: b.amount, creditedAt: b.creditedAt, referredFirstName: b.referredFirstName, payoutReference: refOf.get(invId) ?? null })),
+    rows.map((b) => ({ id: b.id, amount: b.amount, creditedAt: b.creditedAt, referredFirstName: b.referredFirstName, investmentId: invId, payoutReference: refOf.get(invId) ?? null, payoutDate: payoutOf.get(invId) ?? null })),
   );
   res.json({ items, bonuses });
 });
