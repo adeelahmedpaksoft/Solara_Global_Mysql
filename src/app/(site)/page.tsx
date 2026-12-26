@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { T, PillarTitle } from '@/components/T';
-import { ArrowRight, ChartColumn, DollarSign, FileSignature, Globe, LayoutDashboard, Lock, Mail, Plus, ShieldCheck, FileText, Megaphone } from 'lucide-react';
+import { ArrowRight, ChartColumn, DollarSign, FileSignature, Globe, LayoutDashboard, Lock, Mail, Plus, ShieldCheck, FileText, Megaphone, Quote } from 'lucide-react';
 import { GrowIllustration, InvestIllustration, TrackIllustration } from '@/components/Illustrations';
 import { hero, pillars, plan, portalTeaser, statement, why } from '@/content/site';
+import { testimonials, testimonialsIntro } from '@/content/testimonials';
 
 const whyIcons = [Globe, ChartColumn, ShieldCheck, LayoutDashboard, FileSignature, Mail];
 const teaserIcons = [Megaphone, FileText, DollarSign];
@@ -158,6 +159,25 @@ export default function HomePage() {
                 </div>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      {/* ───────── TESTIMONIALS ───────── */}
+      <section className="bg-sky-fade py-24">
+        <div className="container-x">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold-600">{testimonialsIntro.eyebrow}</p>
+            <h2 className="h-display mt-3">{testimonialsIntro.title}</h2>
+          </div>
+          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {testimonials.map((t) => (
+              <figure key={t.name} className="flex flex-col rounded-2xl border border-navy-100 bg-white p-7 shadow-sm">
+                <Quote className="text-gold-500" size={28} />
+                <blockquote className="mt-4 flex-1 text-[15px] leading-relaxed text-navy-700">&ldquo;{t.quote}&rdquo;</blockquote>
+                <figcaption className="mt-6 border-t border-navy-100 pt-4 text-sm font-semibold text-navy-900">{t.name}</figcaption>
+              </figure>
+            ))}
           </div>
         </div>
       </section>
