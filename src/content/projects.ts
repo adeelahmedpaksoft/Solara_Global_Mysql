@@ -2,8 +2,8 @@ import type { GalleryPhoto } from '@/components/ProjectGallery';
 
 /** Past projects page. Photos live in public/projects (<id>.jpg large, <id>-t.jpg thumbnail). Add a new group here and it appears on the page. */
 export const projectsIntro = {
-  title: 'Homes we have built',
-  lead: 'A look at residential projects delivered by our team, from the first foundation to the finished home.',
+  title: 'Selected projects from our development portfolio',
+  lead: 'A look at our residential and multifamily projects delivered by our team, from foundation to finished home – excellence at every stage.',
 };
 
 export interface PastProject { id: string; name: string; tag: string; text: string; photos: GalleryPhoto[] }
@@ -16,7 +16,7 @@ export const pastProjects: PastProject[] = [
     text: 'Finished homes with clean exteriors, attached garages and quality materials, ready for their owners.',
     photos: [
       { id: 'home-01', alt: 'Completed two-story single-family home with attached garage' },
-      { id: 'home-02', alt: 'Completed ranch-style home with stone accents and two garages' },
+      { id: 'home-02-n', alt: 'Completed duplex with white siding, brick accents and two garages' },
     ],
   },
   {
@@ -29,8 +29,8 @@ export const pastProjects: PastProject[] = [
       { id: 'dup-01', alt: 'Completed duplex with matching entrances and garages' },
       { id: 'dup-02', alt: 'Duplex townhomes on a landscaped street' },
       { id: 'apt-02', alt: 'Two-story multi-family building with balconies and garages' },
-      { id: 'int-01', alt: 'Finished open-plan kitchen and dining area' },
-      { id: 'int-02', alt: 'Finished bathroom with glass shower and modern vanity' },
+      { id: 'int-01-n', alt: 'Finished open-plan kitchen and dining area' },
+      { id: 'int-02-n', alt: 'Finished bathroom with glass shower and modern vanity' },
     ],
   },
   {
