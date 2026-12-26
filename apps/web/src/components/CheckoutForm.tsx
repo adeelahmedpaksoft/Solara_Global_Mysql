@@ -13,7 +13,7 @@ interface Method { id: string; label: string }
 interface Config { minInvestment: number; currency: string; plans: Plan[]; paymentMethods: Method[] }
 
 // Quick-pick amounts (only those at or above the minimum investment are shown).
-const PRESETS = [507, 1000, 5000, 10000, 25000, 50000];
+const PRESETS = [307, 500, 1000, 5000, 10000, 25000, 50000];
 
 const METHOD_ICONS: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
   bank_wire: Landmark,
@@ -87,10 +87,10 @@ export function CheckoutForm() {
 
   const amountNum = Number(amount.replace(/[^\d]/g, '')) || 0;
   const currency = cfg?.currency ?? 'usd';
-  const min = cfg?.minInvestment ?? 507;
+  const min = cfg?.minInvestment ?? 307;
   const plan = cfg?.plans.find((p) => p.id === planId);
   const method = cfg?.paymentMethods.find((m) => m.id === methodId);
-  const totalReturn = plan && amountNum ? amountNum * (1 + plan.percentage / 100) : 0;
+  const totalReturn = plan && amountNum ? Math.round(amountNum * (1 + plan.percentage / 100) * 100) / 100 : 0;
 
   const clientErrors = useMemo(() => {
     const e: Record<string, string> = {};

@@ -9,6 +9,7 @@ export const pool = mysql.createPool({
   charset: 'utf8mb4',
   timezone: 'Z',
   decimalNumbers: true,
+  // MySQL 8 managed servers use caching_sha2_password: allow the driver to fetch the server's public key
   allowPublicKeyRetrieval: true,
   // some managed MySQL servers (and some hosts) require an encrypted connection: set DB_SSL=true
   ...(/^(1|true|yes)$/i.test(env.DB_SSL) ? { ssl: { rejectUnauthorized: false } } : {}),

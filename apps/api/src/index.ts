@@ -25,8 +25,6 @@ app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 600, standardHeaders: true, legacyHeaders: false }));
 
-// the hosting platform checks "/" to see that the app is alive
-app.get('/', (_req, res) => res.json({ ok: true, service: 'solara-api' }));
 app.get('/api/health', async (_req, res) => res.json({ ok: true, db: await pingDb() }));
 app.use('/api/auth', authRoutes);
 app.use('/api/checkout', checkoutRoutes);
@@ -42,8 +40,8 @@ async function main() {
   if (!(await pingDb())) throw new Error(`Cannot connect to MySQL at ${dbConfig.host}:${dbConfig.port} (database "${dbConfig.database}", user "${dbConfig.user}")`);
   await migrate(); // creates the tables the first time
   await ensureBootstrapAdmin().catch((e) => console.error('Admin bootstrap failed:', e.message));
-  app.listen(Number(process.env.PORT) || env.PORT, '0.0.0.0', () => {
-    console.log(`\n✅ Solara API running on 0.0.0.0:${process.env.PORT || env.PORT}  (${isProd ? 'production' : 'development'})`);
+  app.listen(env.PORT, '0.0.0.0', () => {
+    console.log(`\n✅ Solara API running on http://localhost:${env.PORT}  (${isProd ? 'production' : 'development'})`);
     console.log('   MySQL connected\n');
   });
 }
