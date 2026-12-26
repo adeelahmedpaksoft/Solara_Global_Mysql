@@ -28,7 +28,7 @@ export default function HomePage() {
               <br />
               <em className="bg-gold-gradient bg-clip-text italic text-transparent">{hero.accent}</em>
             </h1>
-            <p className="mt-6 max-w-lg text-lg font-light leading-relaxed text-white/80">{hero.subtitle}</p>
+            <p className="mt-6 max-w-lg text-lg font-light leading-relaxed text-white/80"><T>{hero.subtitle}</T></p>
             <div className="mt-9 flex flex-wrap gap-4">
               <Link href="/invest" className="btn btn-gold px-8 py-3.5 text-base">
                 Invest Now <ArrowRight size={18} />
@@ -51,9 +51,9 @@ export default function HomePage() {
         <div className="container-x text-center">
           <img src="/logo-ring.svg" alt="" aria-hidden className="mx-auto mb-10 h-20 w-auto" />
           <p className="mx-auto max-w-4xl font-serif text-3xl font-light leading-snug text-navy-800 sm:text-4xl md:text-[2.7rem]">
-            {statement.before}
-            <span className="text-gold-600">{statement.highlight}</span>
-            {statement.after}
+            <T>{statement.before}</T>
+            <span className="text-gold-600"><T>{statement.highlight}</T></span>
+            <T>{statement.after}</T>
           </p>
         </div>
       </section>
@@ -61,7 +61,7 @@ export default function HomePage() {
       {/* ───────── 3-STEP PLAN ───────── */}
       <section className="bg-sky-fade py-24">
         <div className="container-x">
-          <h2 className="h-display max-w-xl">{plan.title}</h2>
+          <h2 className="h-display max-w-xl"><T>{plan.title}</T></h2>
           <p className="prose-lead mt-5 max-w-xl"><T>{plan.intro}</T></p>
 
           <div className="mt-14 grid gap-10 md:grid-cols-3">
@@ -71,8 +71,8 @@ export default function HomePage() {
                 <div key={s.title} className="relative">
                   <div className="aspect-[9/7] w-full"><Art /></div>
                   <p className="mt-2 text-xs font-semibold uppercase tracking-[0.25em] text-gold-600">Step {i + 1}</p>
-                  <h3 className="mt-2 font-serif text-3xl font-medium text-navy-900">{s.title}</h3>
-                  <p className="mt-3 leading-relaxed text-navy-600">{s.text}</p>
+                  <h3 className="mt-2 font-serif text-3xl font-medium text-navy-900"><T>{s.title}</T></h3>
+                  <p className="mt-3 leading-relaxed text-navy-600"><T>{s.text}</T></p>
                   {i < 2 && <ArrowRight className="absolute -right-8 top-[30%] hidden text-gold-500 md:block" size={28} />}
                 </div>
               );
@@ -96,14 +96,14 @@ export default function HomePage() {
                     <p className="font-serif text-3xl">
                       <PillarTitle name={p.name} color={p.color} />
                     </p>
-                    <p className="mt-3 text-sm font-semibold uppercase tracking-widest">{p.tag}</p>
+                    <p className="mt-3 text-sm font-semibold uppercase tracking-widest"><T>{p.tag}</T></p>
                     <p className="mt-2 text-white/70"><T>{p.line}</T></p>
                   </div>
                   <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full border transition group-open:rotate-45 ${p.ring}`}>
                     <Plus size={18} />
                   </span>
                 </summary>
-                <p className="mt-5 border-t border-white/10 pt-5 leading-relaxed text-white/75">{p.detail}</p>
+                <p className="mt-5 border-t border-white/10 pt-5 leading-relaxed text-white/75"><T>{p.detail}</T></p>
               </details>
             ))}
           </div>
@@ -118,7 +118,7 @@ export default function HomePage() {
         <img src="/logo-ring.svg" alt="" aria-hidden className="pointer-events-none absolute -right-40 top-10 w-[720px] max-w-none opacity-[0.07]" />
         <div className="container-x relative">
           <h2 className="h-display">{why.title}</h2>
-          <p className="mt-3 font-serif text-2xl italic text-gold-600">{why.subtitle}</p>
+          <p className="mt-3 font-serif text-2xl italic text-gold-600"><T>{why.subtitle}</T></p>
           <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {why.items.map((w, i) => {
               const Icon = whyIcons[i];
@@ -126,7 +126,7 @@ export default function HomePage() {
                 <div key={w.title} className="card transition hover:-translate-y-1">
                   <span className="grid h-12 w-12 place-items-center rounded-xl bg-navy-800 text-gold-400"><Icon size={22} /></span>
                   <h3 className="mt-5 font-serif text-2xl text-navy-900"><T id={w.title === 'Secure payments' ? 'why.securePayments' : undefined}>{w.title}</T></h3>
-                  <p className="mt-2 text-sm leading-relaxed text-navy-600">{w.text}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-navy-600"><T>{w.text}</T></p>
                 </div>
               );
             })}
@@ -139,8 +139,8 @@ export default function HomePage() {
         <div className="container-x">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="h-display">{portalTeaser.title}</h2>
-              <p className="prose-lead mt-3">{portalTeaser.subtitle}</p>
+              <h2 className="h-display"><T>{portalTeaser.title}</T></h2>
+              <p className="prose-lead mt-3"><T>{portalTeaser.subtitle}</T></p>
             </div>
             <Link href="/login" className="inline-flex items-center gap-1 font-medium text-navy-800 hover:text-gold-700">
               Investor login <ArrowRight size={16} />
@@ -154,7 +154,7 @@ export default function HomePage() {
                   <Icon className="text-gold-600" />
                   <h3 className="mt-4 font-serif text-2xl text-navy-900"><T>{t.title}</T></h3>
                   <p className="mt-2 text-sm text-navy-600"><T>{t.text}</T></p>
-                  <p className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-navy-400"><Lock size={12} /> Investors only</p>
+                  <p className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-navy-400"><Lock size={12} /> <T>Investors only</T></p>
                 </div>
               );
             })}
