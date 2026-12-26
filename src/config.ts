@@ -12,7 +12,7 @@ const schema = z.object({
   JWT_REFRESH_SECRET: z.string().min(16).default('dev-refresh-secret-change-me-before-production'),
   ADMIN_EMAIL: z.string().default('admin@example.com'),
   ADMIN_PASSWORD: z.string().default('ChangeMe!12345'),
-  // The minimum investment is fixed at 507 USD. (An old MIN_INVESTMENT=1000 on Render is ignored, see below.)
+  // The minimum investment is fixed at 307 USD. (Any MIN_INVESTMENT value set on the host is ignored, see below.)
   CURRENCY: z.string().default('usd'),
   SMTP_HOST: z.string().default(''),
   SMTP_PORT: z.coerce.number().default(587),
@@ -31,7 +31,7 @@ const schema = z.object({
   UPLOAD_DIR: z.string().default('uploads'),
 });
 
-export const env = { ...schema.parse(process.env), MIN_INVESTMENT: 507 };
+export const env = { ...schema.parse(process.env), MIN_INVESTMENT: 307 };
 
 /**
  * MySQL connection settings. GoDaddy Managed MySQL puts the details into secrets named DB_*; a few other common
