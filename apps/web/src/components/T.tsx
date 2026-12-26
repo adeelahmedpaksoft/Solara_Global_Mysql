@@ -1,10 +1,11 @@
 'use client';
 import { AR, AR_PILLAR } from '@/content/ar';
 import { UR } from '@/content/ur';
+import { ES, ES_PILLAR } from '@/content/es';
 import { useLang } from '@/lib/lang';
 
 /**
- * Shows the client's exact Arabic wording when Arabic is selected (content/ar.ts), or the Urdu wording when Urdu is selected (content/ur.ts); otherwise the normal
+ * Shows the client's exact Arabic wording when Arabic is selected (content/ar.ts), the Urdu wording when Urdu is selected (content/ur.ts), or the Spanish wording when Spanish is selected (content/es.ts); otherwise the normal
  * English text, which the Google translator handles. The Arabic is marked notranslate so Google leaves it alone.
  *
  *   <T>Some English text</T>              looks the text itself up
@@ -14,7 +15,7 @@ import { useLang } from '@/lib/lang';
  */
 export function T({ children, id }: { children: string; id?: string }) {
   const lang = useLang();
-  const ar = lang === 'ar' ? AR[id ?? children] : lang === 'ur' ? UR[id ?? children] : undefined;
+  const ar = lang === 'ar' ? AR[id ?? children] : lang === 'ur' ? UR[id ?? children] : lang === 'es' ? ES[id ?? children] : undefined;
   return (
     <span {...(ar ? { translate: 'no' as const, className: 'notranslate' } : {})}>{ar ?? children}</span>
   );
@@ -23,7 +24,7 @@ export function T({ children, id }: { children: string; id?: string }) {
 /** "Solara Portal" style card title (the second word is coloured). */
 export function PillarTitle({ name, color }: { name: string; color: string }) {
   const lang = useLang();
-  const ar = lang === 'ar' ? AR_PILLAR[name] : undefined;
+  const ar = lang === 'ar' ? AR_PILLAR[name] : lang === 'es' ? ES_PILLAR[name] : undefined;
   if (ar)
     return (
       <span translate="no" className="notranslate">
