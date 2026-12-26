@@ -37,7 +37,7 @@ export const FALLBACK_MIN_INVESTMENT = 307;
 export const nav = [
   { label: 'Home', href: '/' },
   { label: 'Project Solara', href: '/about' },
-  { label: 'Projects', href: '/projects' },
+  { label: 'Our Portfolio', href: '/projects' },
   { label: 'Investment Overview', href: '/investment' },
   { label: 'FAQ', href: '/faq' },
   { label: 'Contact', href: '/contact' },

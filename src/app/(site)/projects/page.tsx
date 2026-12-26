@@ -5,12 +5,12 @@ import { PageHero } from '@/components/PageHero';
 import { ProjectGallery } from '@/components/ProjectGallery';
 import { projectsIntro, pastProjects } from '@/content/projects';
 
-export const metadata: Metadata = { title: 'Our Projects' };
+export const metadata: Metadata = { title: 'Our Portfolio' };
 
 export default function ProjectsPage() {
   return (
     <>
-      <PageHero eyebrow="Our Projects" title={projectsIntro.title} lead={projectsIntro.lead} image="/projects/apt-02.jpg" imageAlt="Completed multi-family residential building" />
+      <PageHero eyebrow="Our Portfolio" title={projectsIntro.title} lead={projectsIntro.lead} image="/projects/apt-02.jpg" imageAlt="Completed multi-family residential building" />
 
       <section className="bg-white py-16">
         <div className="container-x">
