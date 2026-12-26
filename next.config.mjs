@@ -5,6 +5,11 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // Pages must never be kept by a CDN/edge cache, so a new deploy shows up right away.
+        source: '/((?!_next/static|_next/image|projects/|.*\\..*).*)',
+        headers: [{ key: 'Cache-Control', value: 'no-store, must-revalidate' }],
+      },
+      {
         source: '/:path*',
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
