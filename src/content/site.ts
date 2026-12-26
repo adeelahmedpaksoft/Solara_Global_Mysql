@@ -31,12 +31,13 @@ export const site = {
 };
 
 /** Shown only if the API cannot be reached; the real value comes from MIN_INVESTMENT in apps/api/.env */
-export const FALLBACK_MIN_INVESTMENT = 507;
+export const FALLBACK_MIN_INVESTMENT = 307;
 
 /** Top navigation (matches the "Public Website" box in the flow diagram) */
 export const nav = [
   { label: 'Home', href: '/' },
   { label: 'Project Solara', href: '/about' },
+  { label: 'Projects', href: '/projects' },
   { label: 'Investment Overview', href: '/investment' },
   { label: 'FAQ', href: '/faq' },
   { label: 'Contact', href: '/contact' },

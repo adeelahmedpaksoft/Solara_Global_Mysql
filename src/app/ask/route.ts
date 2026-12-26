@@ -23,7 +23,7 @@ async function loadConfig(): Promise<Cfg | null> {
 function facts(cfg: Cfg | null) {
   const out: { topic: string; text: string }[] = [];
   const email = site.contact.emails.join(' or ');
-  out.push({ topic: 'minimum investment amount smallest least start', text: `The minimum investment is $${cfg?.minInvestment ?? 507} USD.` });
+  out.push({ topic: 'minimum investment amount smallest least start', text: `The minimum investment is $${cfg?.minInvestment ?? 307} USD.` });
   if (cfg?.plans.length)
     out.push({
       topic: 'plan plans percentage return returns months duration term profit interest long',
