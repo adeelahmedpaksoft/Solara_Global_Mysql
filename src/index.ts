@@ -25,6 +25,9 @@ app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 600, standardHeaders: true, legacyHeaders: false }));
 
+// Hosting health checks usually probe the site root, so answer there too (no database call, always fast).
+app.get('/', (_req, res) => res.json({ ok: true, service: 'solara-api' }));
+app.get('/health', (_req, res) => res.json({ ok: true }));
 app.get('/api/health', async (_req, res) => res.json({ ok: true, db: await pingDb() }));
 app.use('/api/auth', authRoutes);
 app.use('/api/checkout', checkoutRoutes);
